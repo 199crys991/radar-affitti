@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar Affitti Maranello</title>
+<meta name="description" content="Case e stanze in affitto fino a 600 € entro 20 minuti d'auto da Maranello, con voto da 1 a 10, costo mensile e scheda di ogni annuncio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght,wdth@400..800,75..125&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ecf0f1,#11181b);--surface:light-dark(#fbfcfc,#192327);--line:light-dark(#d3dade,#2b383d);
+  --ink:light-dark(#17262d,#e3ebee);--muted:light-dark(#57666d,#97a6ac);
+  --accent:light-dark(#1f6a8a,#6cb6d6);--accent-soft:light-dark(#d9eaf2,#16313c);
+  --good:light-dark(#1f7a4a,#5cc78d);--good-soft:light-dark(#dcefe3,#173326);
+  --warn:light-dark(#a36a00,#e3b04f);--warn-soft:light-dark(#f6ebcf,#382c12);
+  --bad:light-dark(#b33a2e,#ef7a6c);--bad-soft:light-dark(#f6dcd8,#3d1d19);
+  --hero:light-dark(#17262d,#0b1114)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto}
+header{background:var(--hero);color:#eef4f6;padding-block:calc(env(safe-area-inset-top,0px) + 36px) 32px}
+header .kick{font-size:14px;color:#a9c3cd;margin:0 0 8px}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800;font-stretch:88%;line-height:1.05;margin:0 0 14px}
+header .sint{margin:0;max-width:66ch;color:#d7e3e8}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#2b3a40;border-radius:10px;overflow:hidden;margin-top:24px}
+.stat{background:#1e2f36;padding:12px 14px;display:flex;flex-direction:column}
+.stat b{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500;color:#fff}
+.stat span{font-size:13px;color:#a9c3cd}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main{padding-block:24px 56px}
+.report{background:var(--accent-soft);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+.report h2{font-size:18px;margin:0 0 6px}
+.report ul{margin:0;padding-left:20px}
+.report li{margin:4px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.spacer{flex:1}
+label.l{font-size:14px;color:var(--muted)}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.chip:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:12px}
+.lot{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:68px minmax(0,1fr);overflow:hidden}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:16px;font-family:"IBM Plex Mono",monospace}
+@media(max-width:560px){.lot{grid-template-columns:54px minmax(0,1fr)}.score b{font-size:24px}}
+.score b{font-size:30px;font-weight:500;line-height:1}.score small{font-size:12px}
+.s-good{background:var(--good-soft);color:var(--good)}.s-warn{background:var(--warn-soft);color:var(--warn)}.s-bad{background:var(--bad-soft);color:var(--bad)}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
+.addr{font-weight:700;font-size:17px;line-height:1.3}
+.sub{color:var(--muted);font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.badge{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--line);white-space:nowrap}
+.b-warn{background:var(--warn-soft);color:var(--warn)}.b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-new{background:#d0241b;color:#fff;letter-spacing:.03em}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px}
+.kv div{display:flex;flex-direction:column}.kv span{font-size:13px;color:var(--muted)}.kv b{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:15px}
+@media(max-width:560px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px;min-height:32px;display:flex;align-items:center}
+.sheet{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r{text-align:right;white-space:nowrap}
+.pill{font-size:13px;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.p-ok{background:var(--good-soft);color:var(--good)}.p-parziale{background:var(--warn-soft);color:var(--warn)}.p-no{background:var(--bad-soft);color:var(--bad)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-size:15px;background:var(--bg)}
+.links a:first-child{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+footer{font-size:14px;color:var(--muted);padding-block:0 40px}
+footer p{max-width:70ch;margin:6px 0}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap">
+  <p class="kick">Case e stanze in affitto · fino a 600 € · entro 20 minuti da Maranello · <span id="agg"></span></p>
+  <h1>Radar Affitti Maranello</h1>
+  <p class="sint" id="sint"></p>
+  <div class="stats">
+    <div class="stat"><b id="st-n">–</b><span>annunci attivi</span></div>
+    <div class="stat"><b id="st-split">–</b><span>case intere · stanze</span></div>
+    <div class="stat"><b id="st-low">–</b><span>costo mensile più basso</span></div>
+    <div class="stat"><b id="st-new">–</b><span>nuovi oggi</span></div>
+  </div>
+</div></header>
+<main class="pad"><div class="wrap">
+  <section class="report"><h2 id="rep-t"></h2><ul id="rep-p"></ul></section>
+  <section class="controls" aria-label="Filtri">
+    <button class="chip" data-f="tutti" aria-pressed="true" type="button">Tutti</button>
+    <button class="chip" data-f="intero" aria-pressed="false" type="button">Case intere</button>
+    <button class="chip" data-f="stanza" aria-pressed="false" type="button">Stanze</button>
+    <button class="chip" data-f="nuovi" aria-pressed="false" type="button">Nuovi oggi</button>
+    <span class="spacer"></span>
+    <label class="l" for="tmax">Tempo</label>
+    <select id="tmax"><option value="10">fino a 10 min</option><option value="15">fino a 15 min</option><option value="20" selected>fino a 20 min</option></select>
+    <label class="l" for="sort">Ordina</label>
+    <select id="sort"><option value="voto">Voto</option><option value="costo">Costo mensile</option><option value="tempo">Tempo</option></select>
+  </section>
+  <section class="list" id="list" aria-live="polite"></section>
+</div></main>
+<footer class="pad"><div class="wrap">
+  <p><b>Come nasce il voto.</b> Somma di otto criteri: costo mensile con le spese 2,5 punti, tempo da Maranello 2, soluzione 1,5 (intera, stanza con bagno, stanza), arredato 1, condizioni 1, contratto regolare 1, posto auto 0,5, riscaldamento autonomo o classe A–D 0,5. Quello che l'annuncio non dice vale zero.</p>
+  <p>Tempi in auto da Maranello centro a traffico libero. Dati letti dagli annunci pubblici di immobiliare.it, idealista e Subito: prima di pagare qualsiasi cosa, vedi la casa e il contratto.</p>
+</div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const A = D.annunci;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => n == null ? "–" : new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const safe = u => /^https:\/\//.test(String(u || "")) ? u : null;
+const where = a => [a.localita && a.localita !== a.comune ? a.localita : null, a.comune].filter(Boolean).join(", ");
+const sc = v => v >= 7 ? "s-good" : v >= 5 ? "s-warn" : "s-bad";
+const host = u => { try { return new URL(u).hostname.replace("www.",""); } catch(e) { return "annuncio"; } };
+let filter = "tutti", sortBy = "voto", tmax = 20;
+const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const isNew = a => a.prima_vista === today;
+
+document.getElementById("agg").textContent = "aggiornato il " + D.aggiornato;
+document.getElementById("st-new").textContent = A.filter(isNew).length;
+document.getElementById("sint").textContent = D.sintesi;
+document.getElementById("rep-t").textContent = D.titolo;
+document.getElementById("rep-p").innerHTML = D.punti.map(p => `<li>${esc(p)}</li>`).join("");
+document.getElementById("st-n").textContent = A.length;
+document.getElementById("st-split").textContent = A.filter(a => a.categoria !== "stanza").length + " · " + A.filter(a => a.categoria === "stanza").length;
+document.getElementById("st-low").textContent = eur(Math.min(...A.map(a => a.costo_mensile).filter(x => x != null)));
+
+function sheet(a){
+  const det = [["Tipo",a.tipo_soluzione],["Indirizzo",a.indirizzo],["Superficie",a.mq ? a.mq+" m²" : null],["Locali",a.locali],["Camere",a.camere],["Bagni",a.bagni],["Bagno privato",a.bagno_privato == null ? null : a.bagno_privato ? "sì" : "no"],["Coinquilini",a.coinquilini],["Piano",a.piano],["Arredato",a.arredato],["Condizioni",a.stato],["Contratto",a.contratto],["Residenza",a.residenza],["Disponibile dal",a.disponibile_dal],["Utenze",a.utenze],["Deposito",a.deposito],["Riscaldamento",a.riscaldamento],["Classe energetica",a.classe],["Posto auto",a.posto_auto],["Animali",a.animali],["Requisiti",a.requisiti],["Inserzionista",a.inserzionista]].filter(([,v]) => v != null && v !== "" && v !== "non indicato");
+  return `<div class="sheet">
+    <p style="margin:0">${esc(a.note || "")}</p>
+    <div class="scroll"><table><tbody>${(a.criteri||[]).map(c => `<tr><td><span class="pill p-${esc(c[1])}">${esc(c[0])}</span></td><td>${esc(c[2])}</td><td class="r num">${esc(String(c[3]).replace(".",","))} / ${esc(String(c[4]).replace(".",","))}</td></tr>`).join("")}</tbody></table></div>
+    ${a.da_verificare?.length ? `<p class="sub" style="margin:0">Da verificare: ${a.da_verificare.map(esc).join(", ")}.</p>` : ""}
+    <div class="scroll"><table><tbody>${det.map(([k,v]) => `<tr><td class="sub">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="links">${(a.fonti||[]).map(u => safe(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">Apri su ${esc(host(u))} ↗</a>` : "").join("")}
+      <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent("Maranello MO")}&destination=${encodeURIComponent([a.indirizzo, where(a)].filter(Boolean).join(", "))}&travelmode=driving" target="_blank" rel="noopener">Percorso da Maranello ↗</a></div>
+  </div>`;
+}
+
+function card(a){
+  return `<article class="lot">
+    <div class="score ${sc(a.voto)}" aria-label="Voto ${esc(a.voto)} su 10"><b>${esc(a.voto)}</b><small>/10</small></div>
+    <div class="body">
+      <div class="top"><div><div class="addr">${esc(a.titolo || a.tipo_soluzione)}</div>
+        <div class="sub">${esc(where(a))} · <span class="num">${esc(a.minuti)} min</span>${a.mq ? ` · <span class="num">${esc(a.mq)} m²</span>` : ""}${a.inserzionista ? ` · ${esc(a.inserzionista)}` : ""}</div></div>
+        <div class="badges">${isNew(a) ? '<span class="badge b-new">NEW</span>' : ""}<span class="badge">${a.categoria === "stanza" ? "Stanza" : "Intero"}</span>${a.solo_donne ? '<span class="badge b-warn">Solo donne</span>' : ""}${a.segnali_truffa?.length ? '<span class="badge b-bad">Possibile truffa</span>' : ""}</div></div>
+      <div class="kv">
+        <div><span>Canone</span><b>${eur(a.canone)}</b></div>
+        <div><span>Spese</span><b>${a.spese_incluse ? "incluse" : a.spese != null && a.spese > 0 ? eur(a.spese) : "n.d."}</b></div>
+        <div><span>Totale al mese</span><b>${eur(a.costo_mensile)}</b></div>
+        <div><span>Arredato</span><b style="font-family:inherit">${esc(a.arredato || "n.d.")}</b></div>
+      </div>
+      <details><summary>Scheda completa</summary>${sheet(a)}</details>
+    </div></article>`;
+}
+
+function render(){
+  document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
+  const key = {voto:a => -a.voto, costo:a => a.costo_mensile ?? 9999, tempo:a => a.minuti ?? 99}[sortBy];
+  const rows = A.filter(a => (a.minuti ?? 99) <= tmax && (filter === "tutti" || (filter === "nuovi" ? isNew(a) : a.categoria === filter)))
+    .sort((x,y) => key(x) - key(y) || (x.costo_mensile ?? 9999) - (y.costo_mensile ?? 9999));
+  document.getElementById("list").innerHTML = rows.length ? rows.map(card).join("") : '<div class="empty">' + (filter === "nuovi" ? "Oggi non ci sono annunci nuovi." : "Nessun annuncio con questi filtri. Prova ad allargare il tempo.") + '</div>';
+}
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
+document.getElementById("sort").addEventListener("change", e => { sortBy = e.target.value; render(); });
+document.getElementById("tmax").addEventListener("change", e => { tmax = +e.target.value; render(); });
+render();
+}
+</script>
+</body>
+</html>
